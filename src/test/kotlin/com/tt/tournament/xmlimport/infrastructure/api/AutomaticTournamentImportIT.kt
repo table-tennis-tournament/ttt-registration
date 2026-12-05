@@ -7,8 +7,8 @@ import com.tt.tournament.infrastructure.db.H2TestDatabase
 import com.tt.tournament.xmlimport.infrastructure.database.PlayerRepository
 import org.assertj.core.api.Assertions
 import org.hamcrest.Matchers
+import org.junit.jupiter.api.AfterAll
 import org.junit.jupiter.api.AfterEach
-import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
 import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.boot.test.context.SpringBootTest
@@ -16,7 +16,8 @@ import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc
 import org.springframework.context.annotation.Import
 import org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors
 import org.springframework.test.context.ActiveProfiles
-import org.springframework.test.context.TestPropertySource
+import org.springframework.test.context.DynamicPropertyRegistry
+import org.springframework.test.context.DynamicPropertySource
 import org.springframework.test.web.servlet.MockMvc
 import org.springframework.test.web.servlet.request.MockMvcRequestBuilders
 import org.springframework.test.web.servlet.result.MockMvcResultMatchers
@@ -27,26 +28,32 @@ import java.nio.file.Paths
 @AutoConfigureMockMvc
 @ActiveProfiles("test")
 @Import(H2TestDatabase::class)
-@TestPropertySource(properties = [
-    "application.import.saturday=http://localhost:8089/saturday-export",
-    "application.import.sunday=http://localhost:8089/sunday-export"
-])
 class AutomaticTournamentImportIT(
     @param:Autowired val mockMvc: MockMvc,
     @param:Autowired val playerRepository: PlayerRepository
 ) {
 
-    private lateinit var wireMockServer: WireMockServer
+    companion object {
+        // Random free port, so the test never clashes with something already listening locally
+        private val wireMockServer = WireMockServer(WireMockConfiguration.options().dynamicPort()).apply { start() }
 
-    @BeforeEach
-    fun setup() {
-        wireMockServer = WireMockServer(WireMockConfiguration.options().port(8089))
-        wireMockServer.start()
+        @JvmStatic
+        @DynamicPropertySource
+        fun importUrls(registry: DynamicPropertyRegistry) {
+            registry.add("application.import.saturday") { "${wireMockServer.baseUrl()}/saturday-export" }
+            registry.add("application.import.sunday") { "${wireMockServer.baseUrl()}/sunday-export" }
+        }
+
+        @JvmStatic
+        @AfterAll
+        fun stopWireMock() {
+            wireMockServer.stop()
+        }
     }
 
     @AfterEach
-    fun teardown() {
-        wireMockServer.stop()
+    fun resetStubs() {
+        wireMockServer.resetAll()
     }
 
     @Test
