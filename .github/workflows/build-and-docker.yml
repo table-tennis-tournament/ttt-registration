@@ -1,10 +1,16 @@
 name: Build and Docker Image
 
+# Image tags pushed to DockerHub:
+#   GitHub Release "v1.2.0"  -> 1.2.0 and latest   (deploy these on the server)
+#   push to main / develop   -> main / develop and sha-<commit>
+#   pull request             -> pr-<number>
 on:
   push:
     branches: [ main, develop ]
   pull_request:
     branches: [ main ]
+  release:
+    types: [ published ]
   workflow_dispatch:
 
 env:
@@ -24,6 +30,15 @@ jobs:
         java-version: '21'
         distribution: 'temurin'
         cache: maven
+
+    - name: Set version from release tag
+      if: github.event_name == 'release'
+      run: |
+        if [[ ! "$GITHUB_REF_NAME" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+          echo "::error::Release tag must look like v1.2.0, got '$GITHUB_REF_NAME'"
+          exit 1
+        fi
+        mvn -B -q versions:set -DnewVersion="${GITHUB_REF_NAME#v}" -DgenerateBackupPoms=false
 
     # verify runs unit tests (surefire) and *IT integration tests (failsafe, incl. Testcontainers)
     - name: Build and test with Maven
@@ -53,15 +68,10 @@ jobs:
         distribution: 'temurin'
         cache: maven
 
-    - name: Extract version from pom.xml
-      id: get_version
-      run: |
-        VERSION=$(mvn help:evaluate -Dexpression=project.version -q -DforceStdout)
-        SHORT_SHA=$(git rev-parse --short HEAD)
-        DOCKER_VERSION="${VERSION}-${SHORT_SHA}"
-        echo "version=${VERSION}" >> $GITHUB_OUTPUT
-        echo "docker_version=${DOCKER_VERSION}" >> $GITHUB_OUTPUT
-        echo "short_sha=${SHORT_SHA}" >> $GITHUB_OUTPUT
+    # The Dockerfile builds from pom.xml, so the release version must be set before the image build
+    - name: Set version from release tag
+      if: github.event_name == 'release'
+      run: mvn -B -q versions:set -DnewVersion="${GITHUB_REF_NAME#v}" -DgenerateBackupPoms=false
 
     - name: Set up Docker Buildx
       uses: docker/setup-buildx-action@v4
@@ -77,11 +87,14 @@ jobs:
       uses: docker/metadata-action@v6
       with:
         images: ${{ env.IMAGE_NAME }}
+        flavor: |
+          latest=false
         tags: |
           type=ref,event=branch
           type=ref,event=pr,prefix=pr-
-          type=raw,value=${{ steps.get_version.outputs.docker_version }}
-          type=raw,value=latest,enable={{is_default_branch}}
+          type=sha,prefix=sha-,enable=${{ github.event_name != 'release' }}
+          type=semver,pattern={{version}}
+          type=raw,value=latest,enable=${{ github.event_name == 'release' }}
 
     - name: Build and push Docker image
       uses: docker/build-push-action@v7
