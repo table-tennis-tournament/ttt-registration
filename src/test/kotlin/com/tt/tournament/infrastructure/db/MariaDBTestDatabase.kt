@@ -11,6 +11,6 @@ class MariaDBTestDatabase {
     @Bean
     @ServiceConnection // This automatically injects the JDBC URL, username, and password
     fun mariadbContainer(): MariaDBContainer {
-        return MariaDBContainer("mariadb:11.8")
+        return MariaDBContainer("mariadb:12.3")
     }
 }

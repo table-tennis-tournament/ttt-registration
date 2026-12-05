@@ -1,6 +1,6 @@
 services:
   mariadb:
-    image: mariadb:11.8
+    image: mariadb:12.3
     container_name: ttt-registration-mariadb
     environment:
       MARIADB_ROOT_PASSWORD: root
