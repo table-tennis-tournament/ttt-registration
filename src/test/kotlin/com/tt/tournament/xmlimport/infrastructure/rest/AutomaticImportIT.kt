@@ -15,7 +15,8 @@ import org.springframework.context.annotation.Import
 import org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf
 import org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user
 import org.springframework.test.context.ActiveProfiles
-import org.springframework.test.context.TestPropertySource
+import org.springframework.test.context.DynamicPropertyRegistry
+import org.springframework.test.context.DynamicPropertySource
 import org.springframework.test.web.servlet.MockMvc
 import org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post
 import org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath
@@ -33,26 +34,32 @@ private const val SATURDAY_URL = "/saturday-export"
 @AutoConfigureMockMvc
 @ActiveProfiles("test")
 @Import(H2TestDatabase::class)
-@TestPropertySource(properties = [
-    "application.import.saturday=http://localhost:8090$SATURDAY_URL",
-    "application.import.sunday=http://localhost:8090$SUNDAY_URL"
-])
 class AutomaticImportIT(
     @param:Autowired val mockMvc: MockMvc,
     @param:Autowired val playerRepository: PlayerRepository
 ) {
 
-    private lateinit var wireMockServer: WireMockServer
+    companion object {
+        // Random free port, so the test never clashes with something already listening locally
+        private val wireMockServer = WireMockServer(WireMockConfiguration.options().dynamicPort()).apply { start() }
 
-    @BeforeEach
-    fun setup() {
-        wireMockServer = WireMockServer(WireMockConfiguration.options().port(8090))
-        wireMockServer.start()
+        @JvmStatic
+        @DynamicPropertySource
+        fun importUrls(registry: DynamicPropertyRegistry) {
+            registry.add("application.import.saturday") { "${wireMockServer.baseUrl()}$SATURDAY_URL" }
+            registry.add("application.import.sunday") { "${wireMockServer.baseUrl()}$SUNDAY_URL" }
+        }
+
+        @JvmStatic
+        @AfterAll
+        fun stopWireMock() {
+            wireMockServer.stop()
+        }
     }
 
     @AfterEach
-    fun teardown() {
-        wireMockServer.stop()
+    fun resetStubs() {
+        wireMockServer.resetAll()
     }
 
     @Test
