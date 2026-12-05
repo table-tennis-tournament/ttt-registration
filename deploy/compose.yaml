@@ -1,0 +1,83 @@
+# Production stack: Caddy (HTTPS) -> app -> MariaDB, plus the backup job.
+# Only Caddy publishes ports; the app and the database are reachable only inside this network.
+name: ttt
+
+services:
+  db:
+    image: mariadb:12.3
+    restart: unless-stopped
+    environment:
+      MARIADB_ROOT_PASSWORD: ${MARIADB_ROOT_PASSWORD:?set in .env}
+      MARIADB_DATABASE: ttvettlingen24
+      MARIADB_USER: ttt
+      MARIADB_PASSWORD: ${MARIADB_PASSWORD:?set in .env}
+    volumes:
+      - db-data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+
+  app:
+    image: holzleube/ttt-registration:${APP_VERSION:?set in .env}
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:mariadb://db:3306/ttvettlingen24
+      SPRING_DATASOURCE_USERNAME: ttt
+      SPRING_DATASOURCE_PASSWORD: ${MARIADB_PASSWORD}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:?set in .env}
+      SATURDAY_URL: ${SATURDAY_URL:-}
+      SUNDAY_URL: ${SUNDAY_URL:-}
+      TZ: Europe/Berlin
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://localhost:8080/actuator/health"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 60s
+
+  caddy:
+    image: caddy:2.11
+    restart: unless-stopped
+    depends_on:
+      - app
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    environment:
+      DOMAIN: ${DOMAIN:?set in .env}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+      - caddy-config:/config
+
+  backup:
+    build: ./backup
+    restart: unless-stopped
+    init: true
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      MARIADB_ROOT_PASSWORD: ${MARIADB_ROOT_PASSWORD}
+      MARIADB_DATABASE: ttvettlingen24
+      BACKUP_REMOTE: ${BACKUP_REMOTE:-gdrive:ttt-backups}
+      BACKUP_RETENTION: ${BACKUP_RETENTION:-30d}
+      BACKUP_INTERVAL_SECONDS: ${BACKUP_INTERVAL_SECONDS:-18000}
+      HEALTHCHECK_URL: ${HEALTHCHECK_URL:-}
+      TZ: Europe/Berlin
+    volumes:
+      # rclone.conf with the Google Drive login; writable so rclone can store refreshed tokens
+      - ./rclone:/config/rclone
+
+volumes:
+  # Holds all tournament data. `docker compose down -v` DELETES it - never use -v here.
+  db-data:
+  caddy-data:
+  caddy-config:
