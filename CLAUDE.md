@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project Overview
 
-Spring Boot 3.5.8 application for table tennis tournament registration and report generation. Written in Kotlin, uses JDBC for data access, Thymeleaf for templating, and Flying Saucer for PDF generation.
+Spring Boot 4.2 application for table tennis tournament registration and report generation. Written in Kotlin, uses JDBC for data access, Thymeleaf for templating, and Flying Saucer for PDF generation.
 
 ## Prerequisites
 
@@ -18,8 +18,11 @@ Spring Boot 3.5.8 application for table tennis tournament registration and repor
 # Build project
 mvn clean package
 
-# Run tests
+# Run unit tests (surefire)
 mvn test
+
+# Run unit + integration tests (*IT classes via failsafe; ReportingControllerIT needs Docker for Testcontainers)
+mvn verify
 
 # Run single test class
 mvn test -Dtest=GetReportScenarioTest

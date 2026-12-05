@@ -83,7 +83,7 @@ This project follows a three-layer architecture:
 
 ### Key Technologies
 - **Kotlin**: Primary programming language.
-- **Spring Boot 3**: Framework foundation.
+- **Spring Boot 4**: Framework foundation.
 - **Thymeleaf**: Template engine for generating HTML for reports.
 - **Flying Saucer**: Generates PDFs from Thymeleaf-rendered HTML.
 - **MariaDB**: Production database.
@@ -105,7 +105,8 @@ The following endpoints generate and download PDF files:
 To run the test suite:
 
 ```bash
-mvn test
+mvn test      # unit tests
+mvn verify    # unit + integration tests (*IT, requires Docker for Testcontainers)
 ```
 
 Tests use an in-memory H2 database initialized with the same schema as the production database.
