@@ -23,6 +23,8 @@ class SecurityConfig {
             .authorizeHttpRequests { authorize ->
                 authorize
                     .requestMatchers("/login", "/error", "/access-denied").permitAll()
+                    // Docker healthcheck; Caddy blocks /actuator from outside
+                    .requestMatchers("/actuator/health").permitAll()
                     .anyRequest().authenticated()
             }
             .formLogin { form ->
