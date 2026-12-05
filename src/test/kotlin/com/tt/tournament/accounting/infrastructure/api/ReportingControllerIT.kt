@@ -1,7 +1,6 @@
 package com.tt.tournament.accounting.infrastructure.api
 
 import com.tt.tournament.infrastructure.db.MariaDBTestDatabase
-import com.tt.tournament.infrastructure.db.TestDataCreator
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Test
 import org.springframework.beans.factory.annotation.Autowired
@@ -15,13 +14,16 @@ import org.testcontainers.junit.jupiter.Testcontainers
 import kotlin.collections.take
 import kotlin.collections.toByteArray
 
-@SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
+@SpringBootTest(
+    webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT,
+    // Runs the production migrations plus test data against real MariaDB
+    properties = ["spring.flyway.locations=classpath:db/migration,classpath:db/testdata"]
+)
 @AutoConfigureTestRestTemplate
 @Testcontainers
 @Import(MariaDBTestDatabase::class)
 class ReportingControllerIT(
-    @param:Autowired val restTemplate: TestRestTemplate,
-    @param:Autowired val testDataCreator: TestDataCreator
+    @param:Autowired val restTemplate: TestRestTemplate
 ) {
 
     private val authenticatedClient = restTemplate.withBasicAuth("admin", "password")

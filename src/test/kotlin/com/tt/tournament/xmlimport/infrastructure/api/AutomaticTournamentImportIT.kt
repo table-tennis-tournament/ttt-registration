@@ -3,7 +3,6 @@ package com.tt.tournament.xmlimport.infrastructure.api
 import com.github.tomakehurst.wiremock.WireMockServer
 import com.github.tomakehurst.wiremock.client.WireMock
 import com.github.tomakehurst.wiremock.core.WireMockConfiguration
-import com.tt.tournament.infrastructure.db.H2TestDatabase
 import com.tt.tournament.xmlimport.infrastructure.database.PlayerRepository
 import org.assertj.core.api.Assertions
 import org.hamcrest.Matchers
@@ -13,7 +12,6 @@ import org.junit.jupiter.api.Test
 import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.boot.test.context.SpringBootTest
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc
-import org.springframework.context.annotation.Import
 import org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors
 import org.springframework.test.context.ActiveProfiles
 import org.springframework.test.context.DynamicPropertyRegistry
@@ -27,7 +25,6 @@ import java.nio.file.Paths
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
 @AutoConfigureMockMvc
 @ActiveProfiles("test")
-@Import(H2TestDatabase::class)
 class AutomaticTournamentImportIT(
     @param:Autowired val mockMvc: MockMvc,
     @param:Autowired val playerRepository: PlayerRepository

@@ -1,6 +1,5 @@
 package com.tt.tournament.xmlimport.application
 
-import com.tt.tournament.infrastructure.db.H2TestDatabase
 import com.tt.tournament.xmlimport.infrastructure.database.ClubRepository
 import com.tt.tournament.xmlimport.infrastructure.database.PlayerRepository
 import com.tt.tournament.xmlimport.infrastructure.database.TypeRepository
@@ -9,13 +8,11 @@ import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
 import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.boot.test.context.SpringBootTest
-import org.springframework.context.annotation.Import
 import org.springframework.test.context.ActiveProfiles
 import org.springframework.transaction.annotation.Transactional
 
 @SpringBootTest
 @ActiveProfiles("test")
-@Import(H2TestDatabase::class)
 @Transactional
 class XmlImportDeletionTest(
     @Autowired private val xmlImportService: XmlImportService,
@@ -27,7 +24,7 @@ class XmlImportDeletionTest(
     @BeforeEach
     fun setup() {
         // Clean up any existing test data
-        // Note: H2TestDatabase handles schema initialization
+        // Note: Flyway creates the schema and loads test data (see application-test.yaml)
     }
 
     @Test

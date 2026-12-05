@@ -8,3 +8,7 @@ spring:
       enabled: true
       file: docker-compose.yml
       lifecycle-management: start_and_stop
+
+application:
+  admin:
+    password: password

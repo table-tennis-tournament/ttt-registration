@@ -42,4 +42,20 @@ class UserRepository(val jdbcClient: JdbcClient) {
         user.authorities.addAll(authorities)
         return user
     }
+
+    fun count(): Int =
+        jdbcClient.sql("SELECT COUNT(*) FROM users")
+            .query(Int::class.java)
+            .single()
+
+    fun createUser(username: String, encodedPassword: String, authorities: List<String>) {
+        jdbcClient.sql("INSERT INTO users (username, password, enabled) VALUES (?, ?, 1)")
+            .params(username, encodedPassword)
+            .update()
+        authorities.forEach { authority ->
+            jdbcClient.sql("INSERT INTO authorities (username, authority) VALUES (?, ?)")
+                .params(username, authority)
+                .update()
+        }
+    }
 }
