@@ -9,6 +9,9 @@ spring:
       max-file-size: 10MB
       max-request-size: 10MB
 application:
+  admin:
+    # Only used on a fresh database to create the initial 'admin' user
+    password: ${ADMIN_PASSWORD:}
   import:
     saturday: ${SATURDAY_URL}
     sunday: ${SUNDAY_URL}

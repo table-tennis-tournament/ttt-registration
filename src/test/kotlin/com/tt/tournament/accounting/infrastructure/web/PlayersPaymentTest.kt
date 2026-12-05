@@ -8,7 +8,6 @@ import org.springframework.http.MediaType
 import org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf
 import org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user
 import org.springframework.test.context.ActiveProfiles
-import org.springframework.test.context.jdbc.Sql
 import org.springframework.test.web.servlet.MockMvc
 import org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post
 import org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath
@@ -23,7 +22,6 @@ class PlayersPaymentTest {
     private lateinit var mockMvc: MockMvc
 
     @Test
-    @Sql(scripts = ["/db/create-tables.sql"])
     fun `Given authenticated user when update payment status then returns success`() {
         val requestBody = """
             {

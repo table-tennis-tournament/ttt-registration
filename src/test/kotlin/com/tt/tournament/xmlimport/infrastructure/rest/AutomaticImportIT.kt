@@ -3,7 +3,6 @@ package com.tt.tournament.xmlimport.infrastructure.rest
 import com.github.tomakehurst.wiremock.WireMockServer
 import com.github.tomakehurst.wiremock.client.WireMock.*
 import com.github.tomakehurst.wiremock.core.WireMockConfiguration
-import com.tt.tournament.infrastructure.db.H2TestDatabase
 import com.tt.tournament.xmlimport.infrastructure.database.PlayerRepository
 import org.assertj.core.api.Assertions.assertThat
 import org.hamcrest.Matchers
@@ -11,7 +10,6 @@ import org.junit.jupiter.api.*
 import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.boot.test.context.SpringBootTest
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc
-import org.springframework.context.annotation.Import
 import org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf
 import org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user
 import org.springframework.test.context.ActiveProfiles
@@ -33,7 +31,6 @@ private const val SATURDAY_URL = "/saturday-export"
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
 @AutoConfigureMockMvc
 @ActiveProfiles("test")
-@Import(H2TestDatabase::class)
 class AutomaticImportIT(
     @param:Autowired val mockMvc: MockMvc,
     @param:Autowired val playerRepository: PlayerRepository
