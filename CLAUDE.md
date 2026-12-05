@@ -75,9 +75,8 @@ docker compose down
 - Username: `ttt`
 - Password: `ttt`
 - Port: `3306`
-- Init scripts loaded from `src/test/resources/db/`:
-  - `create-tables.sql` - Database schema
-  - `insert-data.sql` - Test data
+- Schema is created by Flyway on application startup (no init scripts)
+- Local profile creates the user `admin` / `password` on the empty database
 
 ### Docker
 ```bash
@@ -117,7 +116,13 @@ This project uses **raw JDBC with JdbcClient**, not JPA/Hibernate:
 
 ### Database Profiles
 - **Production**: MariaDB (`application.yaml`) - requires credentials via environment variables
-- **Test**: H2 in-memory (`application-test.yaml`) - auto-initialized with `db/create-tables.sql`
+- **Test**: H2 in-memory (`application-test.yaml`) - schema and test data via Flyway
+
+### Schema Migrations (Flyway)
+- Migrations live in `src/main/resources/db/migration/` (`V1__initial_schema.sql` holds all 32 tables)
+- Never edit an applied migration; add a new `V2__...sql` instead
+- Test data is a test-only migration: `src/test/resources/db/testdata/V1_1__test_data.sql`
+- On an empty `users` table, `AdminUserInitializer` creates `admin` from `ADMIN_PASSWORD` (startup fails if unset)
 
 ## Report Generation Flow
 
@@ -153,10 +158,10 @@ Aggregation happens in-memory via HashMap deduplication in repository layer.
 ## Testing
 
 ### Test Configuration
-Tests use `@ActiveProfiles("test")` to activate H2TestDatabase configuration:
+Tests use `@ActiveProfiles("test")`:
 - H2 in-memory database in MySQL compatibility mode
-- Schema loaded from `resources/db/create-tables.sql`
-- Automatic cleanup after test context shutdown
+- Flyway applies `db/migration` plus `db/testdata` (test data incl. user `admin` / `password`)
+- `ReportingControllerIT` runs the same migrations against MariaDB via Testcontainers
 
 ### Test Types
 - **Integration Tests**: Full Spring Boot context with TestRestTemplate
@@ -266,3 +271,8 @@ This is a business rule encoded in repository queries, not database constraints.
 - Always write tests before you start implementing. Do a TDD approach
 - Write the test in BDD given when then format. Use the `` functionality from kotlin for method naming
 - Always add tests for happy and unhappy paths to verify functionality.
+
+## Production Deployment
+
+See `deploy/README.md`: Docker Compose stack (Caddy HTTPS → app → MariaDB) on a VPS, releases via
+GitHub Releases (`v1.2.0` → image `holzleube/ttt-registration:1.2.0`), backups every 5 h to Google Drive.

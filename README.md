@@ -74,6 +74,11 @@ docker build -t ttt-registration .
 docker run -p 8080:8080 ttt-registration
 ```
 
+## Production Deployment
+
+See **[deploy/README.md](deploy/README.md)** for running the application with MariaDB on a server
+(Docker Compose, HTTPS via Caddy, releases from GitHub, backups every 5 hours to Google Drive).
+
 ## Architecture
 
 This project follows a three-layer architecture:

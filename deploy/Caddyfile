@@ -1,0 +1,10 @@
+# Caddy gets and renews the HTTPS certificate for DOMAIN automatically (Let's Encrypt).
+{$DOMAIN} {
+	encode zstd gzip
+
+	# Actuator is only for the internal Docker healthcheck
+	@actuator path /actuator /actuator/*
+	respond @actuator 404
+
+	reverse_proxy app:8080
+}
