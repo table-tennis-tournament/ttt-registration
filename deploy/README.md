@@ -32,20 +32,70 @@ Log in to the Contabo VPS as `root` (credentials come by email from Contabo).
 
 ```bash
 apt update && apt upgrade -y
-apt install -y unattended-upgrades git
-adduser ttt                    # choose a strong password
+apt install -y unattended-upgrades git fail2ban
+dpkg-reconfigure -plow unattended-upgrades   # "Yes": security updates install automatically
+adduser ttt                    # choose a strong password, sudo asks for it
 usermod -aG sudo ttt
 ```
 
-From your laptop, copy your SSH key so you can log in without a password:
+`ttt` needs sudo: once root login is disabled (1.2), it is the only account that can log in.
+
+From your laptop, copy your SSH key so you can log in without a password
+(no key yet? `ssh-keygen -t ed25519`):
 
 ```bash
 ssh-copy-id ttt@<server-ip>
 ```
 
-Then log in as `ttt` (`ssh ttt@<server-ip>`) for everything below.
+Then log in as `ttt` (`ssh ttt@<server-ip>`) and check `sudo whoami` prints `root`. Use `ttt` for
+everything below.
 
-### 1.2 Firewall
+### 1.2 SSH hardening
+
+Disable password and root login, so only your SSH key gets in.
+
+> **Keep the root session open** until the tests below pass. If you lock yourself out anyway, use
+> the VNC console in the Contabo control panel.
+
+```bash
+sudo tee /etc/ssh/sshd_config.d/00-hardening.conf > /dev/null <<'EOF'
+PermitRootLogin no
+PasswordAuthentication no
+KbdInteractiveAuthentication no
+PubkeyAuthentication yes
+AllowUsers ttt
+EOF
+
+sudo sshd -t && sudo systemctl restart ssh
+```
+
+The `00-` prefix matters: sshd uses the first value it reads, and Ubuntu images often ship
+`50-cloud-init.conf` with `PasswordAuthentication yes`. Check the effective settings:
+
+```bash
+sudo sshd -T | grep -E 'permitrootlogin|passwordauthentication|kbdinteractive'   # all "no"
+```
+
+Test from a **new** terminal on your laptop:
+
+```bash
+ssh ttt@<server-ip>                                # works (key)
+ssh -o PubkeyAuthentication=no ttt@<server-ip>     # must fail: Permission denied (publickey)
+ssh root@<server-ip>                               # must fail
+```
+
+Only then close the root session. Finally, let fail2ban block bots that keep trying
+(Ubuntu enables the `sshd` jail by default):
+
+```bash
+sudo systemctl enable --now fail2ban
+sudo fail2ban-client status sshd
+```
+
+Store your SSH private key (`~/.ssh/id_ed25519`) safely: without it, only the Contabo VNC console
+gets you back in.
+
+### 1.3 Firewall
 
 ```bash
 sudo ufw allow OpenSSH
@@ -58,7 +108,7 @@ sudo ufw enable
 > Docker bypasses ufw for ports it publishes. That is fine here: only Caddy publishes ports (80/443),
 > and the database publishes none.
 
-### 1.3 Install Docker
+### 1.4 Install Docker
 
 Official Docker packages for Ubuntu:
 
@@ -76,7 +126,7 @@ sudo usermod -aG docker ttt
 
 Log out and back in, then check: `docker run --rm hello-world`.
 
-### 1.4 DNS
+### 1.5 DNS
 
 At your domain provider, create an **A record** for your subdomain (e.g. `anmeldung.example.de`)
 pointing to the server's IPv4 address. If Contabo gave you an IPv6 address, also add an **AAAA record**.
