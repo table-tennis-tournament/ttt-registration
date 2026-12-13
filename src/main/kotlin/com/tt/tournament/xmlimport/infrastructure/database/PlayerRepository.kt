@@ -5,54 +5,35 @@ import com.tt.tournament.accounting.domain.Player
 import org.springframework.jdbc.core.simple.JdbcClient
 import org.springframework.stereotype.Repository
 import java.sql.ResultSet
+import java.time.DayOfWeek
 
 @Repository
 class PlayerRepository(val jdbcClient: JdbcClient) {
 
-    fun readAllPlayersForSunday() : List<Player> {
-        val sql = "SELECT P.Play_FirstName, P.Play_LastName,  t.Type_Name, tp.typl_paid, c.Club_Name, c.Club_AdresseOrt, t.Type_Name, t.Type_ID, t.Type_StartGebuehr, P.Play_ID, tp.typl_paid" +
+    fun readAllPlayersForSunday(): List<Player> = readSinglesPlayersOn(DayOfWeek.SUNDAY)
+
+    fun readAllPlayersForSaturday(): List<Player> = readSinglesPlayersOn(DayOfWeek.SATURDAY)
+
+    /**
+     * Players with their singles disciplines that start on [day]. The day comes from the
+     * discipline's start time: imported Type_IDs are sequential and say nothing about the day.
+     */
+    private fun readSinglesPlayersOn(day: DayOfWeek): List<Player> {
+        val sql = "SELECT P.Play_FirstName, P.Play_LastName, c.Club_Name, c.Club_AdresseOrt, t.Type_Name, t.Type_ID, t.Type_StartGebuehr, t.Type_StartTime, P.Play_ID, tp.typl_paid" +
                     "                FROM typeperplayer tp, player P, type t, club c " +
                     "                where tp.typl_play_id = P.Play_ID AND t.Type_ID = tp.typl_type_id" +
                     "                and c.Club_ID = P.Play_Club_ID" +
-                    "                and t.Type_ID > 30" +
                     "                and t.Type_Kind = 1" +
-                    "                order by P.Play_Club_ID, P.Play_LastName"
+                    "                and t.Type_StartTime is not null" +
+                    "                order by P.Play_Club_ID, P.Play_LastName, t.Type_StartTime"
 
-        val result = jdbcClient.sql(sql)
-            .query(this::mapToPlayer)
-        val resultMap = HashMap<Number, Player>()
-        for (player in result) {
-            if(resultMap.contains(player.id)) {
-                val existingEntry = resultMap[player.id]
-                existingEntry?.addDisciplines(player.disciplines)
-                continue
-            }
-            resultMap[player.id] = player
-        }
-        return resultMap.values.toList()
-
-
-    }
-
-    fun readAllPlayersForSaturday() : List<Player> {
-        val sql = "SELECT P.Play_FirstName, P.Play_LastName,  t.Type_Name, tp.typl_paid, c.Club_Name, c.Club_AdresseOrt, t.Type_Name, t.Type_ID, t.Type_StartGebuehr, P.Play_ID, tp.typl_paid" +
-                    "                FROM typeperplayer tp, player P, type t, club c " +
-                    "                where tp.typl_play_id = P.Play_ID AND t.Type_ID = tp.typl_type_id" +
-                    "                and c.Club_ID = P.Play_Club_ID" +
-                    "                and t.Type_ID < 31" +
-                    "                and t.Type_Kind = 1" +
-                    "                order by P.Play_Club_ID, P.Play_LastName"
-
-        val result = jdbcClient.sql(sql)
-            .query(this::mapToPlayer)
-        val resultMap = HashMap<Number, Player>()
-        for (player in result) {
-            if(resultMap.contains(player.id)) {
-                val existingEntry = resultMap[player.id]
-                existingEntry?.addDisciplines(player.disciplines)
-                continue
-            }
-            resultMap[player.id] = player
+        val enrollments = jdbcClient.sql(sql)
+            .query { rs, _ -> rs.getTimestamp("Type_StartTime").toLocalDateTime().dayOfWeek to mapRowToPlayer(rs) }
+            .list()
+        val resultMap = LinkedHashMap<Number, Player>()
+        for ((startDay, player) in enrollments) {
+            if (startDay != day) continue
+            resultMap[player.id]?.addDisciplines(player.disciplines) ?: resultMap.put(player.id, player)
         }
         return resultMap.values.toList()
     }
@@ -63,11 +44,11 @@ class PlayerRepository(val jdbcClient: JdbcClient) {
                     "                where tp.typl_play_id = P.Play_ID AND t.Type_ID = tp.typl_type_id" +
                     "                and c.Club_ID = P.Play_Club_ID" +
                     "                and t.Type_Kind = 1" +
-                    "                order by P.Play_Club_ID, P.Play_LastName"
+                    "                order by t.Type_StartTime, t.Type_Name, P.Play_LastName"
 
         val result = jdbcClient.sql(sql)
             .query(this::mapToPlayer)
-        val resultMap = HashMap<String, MutableList<Player>>()
+        val resultMap = LinkedHashMap<String, MutableList<Player>>()
         for (player in result) {
             if(resultMap.contains(player.disciplines[0].name)) {
                 resultMap[player.disciplines[0].name]?.add(player)
@@ -289,19 +270,26 @@ class PlayerRepository(val jdbcClient: JdbcClient) {
     fun mapToPlayer(resultSet: ResultSet) : List<Player> {
         val result = mutableListOf<Player>()
         while(resultSet.next()) {
-            val id = resultSet.getInt("Play_ID")
-            val firstName = resultSet.getString("Play_FirstName")
-            val lastName = resultSet.getString("Play_LastName")
-            val clubName = resultSet.getString("Club_Name")
-            val clubCity = resultSet.getString("Club_AdresseOrt")
-            val typeId = resultSet.getInt("Type_ID")
-            val typeName = resultSet.getString("Type_Name")
-            val price = resultSet.getInt("Type_StartGebuehr")
-            val paid = resultSet.getInt("typl_paid")
-            val discipline = Discipline(typeId, typeName, price, paid)
-            result.add(Player(id, firstName, lastName, clubName, clubCity, mutableListOf(discipline)))
+            result.add(mapRowToPlayer(resultSet))
         }
         return result
+    }
+
+    private fun mapRowToPlayer(resultSet: ResultSet): Player {
+        val discipline = Discipline(
+            resultSet.getInt("Type_ID"),
+            resultSet.getString("Type_Name"),
+            resultSet.getInt("Type_StartGebuehr"),
+            resultSet.getInt("typl_paid")
+        )
+        return Player(
+            resultSet.getInt("Play_ID"),
+            resultSet.getString("Play_FirstName"),
+            resultSet.getString("Play_LastName"),
+            resultSet.getString("Club_Name"),
+            resultSet.getString("Club_AdresseOrt"),
+            mutableListOf(discipline)
+        )
     }
 }
 

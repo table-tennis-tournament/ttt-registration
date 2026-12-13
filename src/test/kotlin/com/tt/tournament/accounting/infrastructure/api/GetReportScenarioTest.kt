@@ -19,20 +19,25 @@ class GetReportScenarioTest(
     private val authenticatedClient = restTemplate.withBasicAuth("admin", "password")
 
     @Test
-    fun `Given authenticated user when get sunday report with no sunday data then returns empty response`() {
+    fun `Given authenticated user when get sunday report then returns PDF download`() {
         // given - application is running with authenticated user
-        // NOTE: test data only contains Saturday events (Type_ID < 20), no Sunday events (Type_ID > 20)
+        // NOTE: all disciplines in the test data start on Sunday, 2019-01-06
 
         // when - we request the sunday report
         val entity = authenticatedClient.getForEntity("/sunday-report", ByteArray::class.java)
 
-        // then - we get an OK status with empty body since there's no Sunday data
+        // then - we get a PDF file download
         assertThat(entity.statusCode).isEqualTo(HttpStatus.OK)
-        // Spring returns null body when byte array is empty
-        assertThat(entity.body == null || entity.body!!.isEmpty()).isTrue()
+        assertThat(entity.body).isNotNull
+        assertThat(entity.body).isNotEmpty
         assertThat(entity.headers.contentType.toString()).contains("application/pdf")
         assertThat(entity.headers.contentDisposition.toString()).contains("attachment")
         assertThat(entity.headers.contentDisposition.toString()).contains("quittungen_sonntag.pdf")
+
+        // verify PDF magic bytes
+        val pdfMagicBytes = "%PDF-".toByteArray()
+        val actualMagicBytes = entity.body!!.take(5).toByteArray()
+        assertThat(actualMagicBytes).isEqualTo(pdfMagicBytes)
     }
 
     @Test
