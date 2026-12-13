@@ -102,6 +102,81 @@ class ReportServiceTest {
     }
 
     @Test
+    fun `Given a discipline with 9 players when the player lists are generated then numbered blank rows fill its page`() {
+        // given - Senioren 40 Einzel has 9 players
+        importSaturdayAndSunday()
+
+        // when
+        val pdf = reportService.generatePlayerListsBytes()
+
+        // then - rows 10 to 25 are blank but numbered, and the page is full
+        val page = pagesOf(pdf).single { it.contains("Senioren 40 Einzel") }
+        assertThat(rowNumbersOn(page)).isEqualTo((1..25).toList())
+    }
+
+    @Test
+    fun `Given 15 players when the player lists are generated then the 10 blank rows still fit on one page`() {
+        // given
+        keepOnlyEnrollmentsOfDamenA(15)
+
+        // when
+        val pages = pagesOf(reportService.generatePlayerListsBytes())
+
+        // then
+        assertThat(pages).hasSize(1)
+        assertThat(rowNumbersOn(pages[0])).isEqualTo((1..25).toList())
+    }
+
+    @Test
+    fun `Given 16 players when the player lists are generated then the list continues on a full second page`() {
+        // given - 16 players + 10 blank rows do not fit on the first page
+        keepOnlyEnrollmentsOfDamenA(16)
+
+        // when
+        val pages = pagesOf(reportService.generatePlayerListsBytes())
+
+        // then - the second page repeats the headers and is filled to the bottom
+        assertThat(pages).hasSize(2)
+        assertThat(rowNumbersOn(pages[0])).isEqualTo((1..25).toList())
+        assertThat(pages[1].trimStart()).startsWith("Nr.")
+        assertThat(rowNumbersOn(pages[1])).isEqualTo((26..52).toList())
+    }
+
+    @Test
+    fun `Given disciplines with up to 87 players when the player lists are generated then every page is filled to the bottom`() {
+        // given - the bundled test data: lists of 2 to 4 pages
+
+        // when
+        val pages = pagesOf(reportService.generatePlayerListsBytes())
+
+        // then - 25 rows under the discipline name, 27 on each following page, never an empty page
+        assertThat(pages).noneMatch { it.isBlank() }
+        assertThat(pages.filter { !it.trimStart().startsWith("Nr.") }).isNotEmpty.allSatisfy {
+            assertThat(rowNumbersOn(it)).hasSize(25)
+        }
+        assertThat(pages.filter { it.trimStart().startsWith("Nr.") }).isNotEmpty.allSatisfy {
+            assertThat(rowNumbersOn(it)).hasSize(27)
+        }
+    }
+
+    @Test
+    fun `Given a club name too long for its column when the player lists are generated then the page layout is kept`() {
+        // given
+        keepOnlyEnrollmentsOfDamenA(15)
+        jdbcClient.sql(
+            "UPDATE club SET Club_Name = :name WHERE Club_ID IN " +
+                "(SELECT P.Play_Club_ID FROM player P, typeperplayer tp WHERE tp.typl_play_id = P.Play_ID)"
+        ).param("name", "Turn- und Sportgemeinschaft Tischtennisabteilung Albgau Ettlingen-Bruchhausen 1898 e.V.").update()
+
+        // when
+        val pages = pagesOf(reportService.generatePlayerListsBytes())
+
+        // then
+        assertThat(pages).hasSize(1)
+        assertThat(rowNumbersOn(pages[0])).isEqualTo((1..25).toList())
+    }
+
+    @Test
     fun `Given no singles enrollments exist when the player lists are generated then a valid PDF says so`() {
         // given
         jdbcClient.sql("DELETE FROM typeperplayer").update()
@@ -175,6 +250,18 @@ class ReportServiceTest {
     }
 
     private fun readExport(name: String) = File("src/test/resources/$name").readText()
+
+    /** Leaves exactly [count] enrollments, all in the test data's "Damen A" singles (Type_ID 5). */
+    private fun keepOnlyEnrollmentsOfDamenA(count: Int) {
+        jdbcClient.sql("DELETE FROM typeperplayer WHERE typl_type_id <> 5").update()
+        val ids = jdbcClient.sql("SELECT typl_id FROM typeperplayer ORDER BY typl_id").query(Int::class.java).list()
+        assertThat(ids).describedAs("Damen A enrollments in the test data").hasSizeGreaterThanOrEqualTo(count)
+        ids.drop(count).forEach { jdbcClient.sql("DELETE FROM typeperplayer WHERE typl_id = :id").param("id", it).update() }
+    }
+
+    /** The row numbers printed on a list page: the first word of each line, when it is a number. */
+    private fun rowNumbersOn(page: String): List<Int> =
+        page.lines().mapNotNull { it.trim().substringBefore(' ').toIntOrNull() }
 
     /** Fails unless [pdf] is a readable PDF; returns the text of each page. */
     private fun pagesOf(pdf: ByteArray): List<String> {
