@@ -20,6 +20,13 @@ private const val CHECK_ICON =
 /** Rows that fit on one A4 doubles page (see double-list.html). */
 private const val ROWS_PER_DOUBLES_PAGE = 24
 
+/** Rows that fit on a player list page: the first page also holds the discipline name (see list.html). */
+private const val PLAYER_LIST_ROWS_FIRST_PAGE = 25
+private const val PLAYER_LIST_ROWS_FOLLOWING_PAGE = 27
+
+/** Blank rows at least, after the last player, for late registrations. */
+private const val PLAYER_LIST_MIN_BLANK_ROWS = 10
+
 @Service
 class ReportService(val playerRepository: PlayerRepository) {
 
@@ -96,6 +103,14 @@ class ReportService(val playerRepository: PlayerRepository) {
         return templateEngine.process("receipt", context)
     }
 
+    /** At least [PLAYER_LIST_MIN_BLANK_ROWS] blank rows after the players, rounded up to full pages. */
+    private fun playerListRowCount(playerCount: Int): Int {
+        val needed = playerCount + PLAYER_LIST_MIN_BLANK_ROWS
+        if (needed <= PLAYER_LIST_ROWS_FIRST_PAGE) return PLAYER_LIST_ROWS_FIRST_PAGE
+        val followingPages = ceil((needed - PLAYER_LIST_ROWS_FIRST_PAGE) / PLAYER_LIST_ROWS_FOLLOWING_PAGE.toDouble()).toInt()
+        return PLAYER_LIST_ROWS_FIRST_PAGE + followingPages * PLAYER_LIST_ROWS_FOLLOWING_PAGE
+    }
+
     private fun parseThymeleafTemplateForLists(disciplineName: String, players: List<Player>): String {
         val templateResolver = ClassLoaderTemplateResolver()
         templateResolver.suffix = ".html"
@@ -105,6 +120,7 @@ class ReportService(val playerRepository: PlayerRepository) {
         val context = Context()
         context.setVariable("players", players.sortedBy { it.lastName })
         context.setVariable("disciplineName", disciplineName)
+        context.setVariable("rowCount", playerListRowCount(players.size))
         return templateEngine.process("list", context)
     }
 

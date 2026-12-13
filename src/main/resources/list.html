@@ -5,17 +5,27 @@
             width: 100%;
             border-collapse: collapse;
             border: 1px solid #000;
+            /* Fixed column widths, so long names cannot widen a column */
+            table-layout: fixed;
+            /* Flying Saucer: repeat the column headers on every page of a long list */
+            -fs-table-paginate: paginate;
         }
 
         .custom-table th,
         .custom-table td {
             border: 1px solid #000;
             padding: 2px;
-            height: 1cm;
+            /* Measured: at 0.96cm the first page holds 25 rows and every following page 27, whether the list
+               ends there or not. Other heights let a page filled exactly spill its border onto an empty page. */
+            height: 0.96cm;
+            /* One line per row: ReportService counts on 25 rows on the first page and 27 on the next */
+            white-space: nowrap;
+            overflow: hidden;
         }
 
-        .margin-bottom {
-            margin-bottom: 40px;
+        /* Never split a row across two pages */
+        .custom-table tr {
+            page-break-inside: avoid;
         }
 
         .first-column {
@@ -32,7 +42,8 @@
 <h2 class="center-text-alignment">
     <span th:text="${disciplineName}"></span>
 </h2>
-<table class="custom-table margin-bottom">
+<!-- No margin below the table: full pages leave no room, and any margin spilled onto an empty extra page -->
+<table class="custom-table">
     <thead>
     <tr>
         <th class="first-column">Nr.</th>
@@ -50,8 +61,9 @@
         <td th:text="${player.lastName}"></td>
         <td th:text="${player.clubCity}"></td>
     </tr>
-    <tr th:each="i : ${#numbers.sequence( 0, 20/1)}">
-        <td class="first-column"/>
+    <!-- Numbered blank rows up to rowCount: room for late registrations, filled up to the end of the page -->
+    <tr th:each="i : ${#numbers.sequence(players.size() + 1, rowCount)}">
+        <td class="first-column" th:text="${i}"></td>
         <td/>
         <td/>
         <td/>
