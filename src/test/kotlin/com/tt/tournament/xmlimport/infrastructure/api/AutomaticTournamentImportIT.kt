@@ -250,6 +250,71 @@ class AutomaticTournamentImportIT(
             .andExpect(MockMvcResultMatchers.status().isForbidden)
     }
 
+    @Test
+    fun `Given click-tt only accepts curl user agents when automatic import triggered then both files are imported successfully`() {
+        // given - like click-tt, the export endpoints reject Java HTTP clients with 403
+        stubClickTtExport("/saturday-export", loadTestXmlFile("tournamentExport_samstag.xml"))
+        stubClickTtExport("/sunday-export", loadTestXmlFile("tournamentExport_Sonntag_2026.xml"))
+
+        // when - we trigger the automatic import
+        mockMvc.perform(
+            MockMvcRequestBuilders.post("/import/automatic-tournament-import")
+                .with(SecurityMockMvcRequestPostProcessors.user("admin").password("password"))
+                .with(SecurityMockMvcRequestPostProcessors.csrf())
+        )
+            // then - the download is accepted and both days are imported
+            .andExpect(MockMvcResultMatchers.status().isOk)
+            .andExpect(MockMvcResultMatchers.jsonPath("$.success").value(true))
+
+        wireMockServer.verify(
+            2,
+            WireMock.getRequestedFor(WireMock.urlMatching("/(saturday|sunday)-export"))
+                .withHeader("User-Agent", WireMock.matching("curl/.+"))
+        )
+    }
+
+    @Test
+    fun `Given click-tt rejects the download with 403 when automatic import triggered then the error names the status`() {
+        // given - click-tt refuses every request
+        listOf("/saturday-export", "/sunday-export").forEach { path ->
+            wireMockServer.stubFor(
+                WireMock.get(WireMock.urlEqualTo(path))
+                    .willReturn(WireMock.aResponse().withStatus(403).withBody("Access Denied"))
+            )
+        }
+
+        // when - we trigger the automatic import
+        mockMvc.perform(
+            MockMvcRequestBuilders.post("/import/automatic-tournament-import")
+                .with(SecurityMockMvcRequestPostProcessors.user("admin").password("password"))
+                .with(SecurityMockMvcRequestPostProcessors.csrf())
+        )
+            // then - the import fails and tells the user why
+            .andExpect(MockMvcResultMatchers.status().isPartialContent)
+            .andExpect(MockMvcResultMatchers.jsonPath("$.success").value(false))
+            .andExpect(MockMvcResultMatchers.jsonPath("$.errors", Matchers.hasItem(Matchers.containsString("403"))))
+    }
+
+    /** Serves [xml] only to curl-style user agents and answers 403 otherwise, like click-tt's bot protection. */
+    private fun stubClickTtExport(path: String, xml: String) {
+        wireMockServer.stubFor(
+            WireMock.get(WireMock.urlEqualTo(path))
+                .atPriority(10)
+                .willReturn(WireMock.aResponse().withStatus(403).withBody("Access Denied"))
+        )
+        wireMockServer.stubFor(
+            WireMock.get(WireMock.urlEqualTo(path))
+                .atPriority(1)
+                .withHeader("User-Agent", WireMock.matching("curl/.+"))
+                .willReturn(
+                    WireMock.aResponse()
+                        .withStatus(200)
+                        .withHeader("Content-Type", "text/xml; charset=utf-8")
+                        .withBody(xml)
+                )
+        )
+    }
+
     private fun loadTestXmlFile(filename: String): String {
         val resourcePath = Paths.get("src/test/resources/$filename")
         return Files.readString(resourcePath)
