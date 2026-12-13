@@ -128,6 +128,33 @@ class GetReportScenarioTest(
     }
 
     @Test
+    fun `Given authenticated user when get blank doubles list then returns PDF download`() {
+        // given - application is running with authenticated user
+
+        // when - we request the blank doubles list
+        val entity = authenticatedClient.getForEntity("/blank-double-list", ByteArray::class.java)
+
+        // then - we get a PDF file download
+        assertThat(entity.statusCode).isEqualTo(HttpStatus.OK)
+        assertThat(entity.headers.contentType.toString()).contains("application/pdf")
+        assertThat(entity.headers.contentDisposition.toString()).contains("attachment")
+        assertThat(entity.headers.contentDisposition.toString()).contains("blanko_doppelliste.pdf")
+        assertThat(entity.body!!.take(5).toByteArray()).isEqualTo("%PDF-".toByteArray())
+    }
+
+    @Test
+    fun `Given unauthenticated user when get blank doubles list then redirects to login`() {
+        // given - application is running without authentication
+
+        // when - we try to request the blank doubles list
+        val entity = restTemplate.getForEntity("/blank-double-list", String::class.java)
+
+        // then - we get redirected to login page
+        assertThat(entity.statusCode).isEqualTo(HttpStatus.OK)
+        assertThat(entity.body).contains("Login")
+    }
+
+    @Test
     fun `Given unauthenticated user when get blank receipt then redirects to login`() {
         // given - application is running without authentication
 

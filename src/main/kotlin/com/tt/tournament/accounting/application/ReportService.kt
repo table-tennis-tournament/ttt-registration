@@ -17,7 +17,8 @@ private const val IMAGE_BASE_64 =
 private const val CHECK_ICON =
     "iVBORw0KGgoAAAANSUhEUgAAAA8AAAAPCAYAAAA71pVKAAAAAXNSR0IArs4c6QAAAARnQU1BAACxjwv8YQUAAAAJcEhZcwAAEnQAABJ0Ad5mH3gAAAD7SURBVDhPY/wPBAxkAiYoTRYgS3NCbBzDk8ePGRhAziYF2FnZgLz5393F9T/Rmn/9/Pk/MiwMrNHD2QUsRrTm+OgYsEYDbZ3///79A4sxXL969X9fdw+YgwvYWFiANZoYGEJFIIAhLSkZLJGXnQMVQoCvX7/+j4uC2Ojm6PQfaCVUBgIYrl658l9JVg6soL66BioMAXHR0WBxfW1tDI0gAPbzq5ev/hvr6YMVFuTkgSXsrazBfJAfcQF4gL188eK/orTsfzZGpv9uTs4Qpzo5wQMHG0AJ7SuXL/9XlpMHazQxNPz/DwjxAYyoevjwATB0LaE8/GCgMgYDAwCiqP2fbZLYCgAAAABJRU5ErkJggg=="
 
-private const val NUMBER_OF_PAGES_FOR_DOUBLE = 24
+/** Rows that fit on one A4 doubles page (see double-list.html). */
+private const val ROWS_PER_DOUBLES_PAGE = 24
 
 @Service
 class ReportService(val playerRepository: PlayerRepository) {
@@ -54,12 +55,18 @@ class ReportService(val playerRepository: PlayerRepository) {
         return generatePdfBytesFromHtml(resultList)
     }
 
-    private fun calculateRowCount(playerCount: Int): Int {
-        val possibleDoubles = ceil(playerCount / 2.0).toInt()
-        return ceil(possibleDoubles / 24.0).toInt() * NUMBER_OF_PAGES_FOR_DOUBLE
+    /** One doubles page without discipline name and without row numbers, to fill in by hand. */
+    fun generateBlankDoubleListBytes(): ByteArray {
+        val html = parseThymeleafTemplateForDoubleLists(null, ROWS_PER_DOUBLES_PAGE, numbered = false)
+        return generatePdfBytesFromHtml(listOf(html))
     }
 
-    private fun parseThymeleafTemplateForDoubleLists(disciplineName: String, rowCount: Int): String {
+    private fun calculateRowCount(playerCount: Int): Int {
+        val possibleDoubles = ceil(playerCount / 2.0).toInt()
+        return ceil(possibleDoubles / ROWS_PER_DOUBLES_PAGE.toDouble()).toInt() * ROWS_PER_DOUBLES_PAGE
+    }
+
+    private fun parseThymeleafTemplateForDoubleLists(disciplineName: String?, rowCount: Int, numbered: Boolean = true): String {
         val templateResolver = ClassLoaderTemplateResolver()
         templateResolver.suffix = ".html"
         templateResolver.templateMode = TemplateMode.HTML
@@ -68,6 +75,7 @@ class ReportService(val playerRepository: PlayerRepository) {
         val context = Context()
         context.setVariable("disciplineName", disciplineName)
         context.setVariable("rowCount", rowCount)
+        context.setVariable("numbered", numbered)
         return templateEngine.process("double-list", context)
     }
 
