@@ -1,5 +1,6 @@
 package com.tt.tournament.xmlimport.application
 
+import com.tt.tournament.xmlimport.infrastructure.database.TypeKind
 import com.tt.tournament.xmlimport.infrastructure.database.TypeRepository
 import org.assertj.core.api.Assertions
 import org.junit.jupiter.api.Test
@@ -7,6 +8,7 @@ import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.boot.test.context.SpringBootTest
 import org.springframework.test.context.ActiveProfiles
 import org.springframework.transaction.annotation.Transactional
+import java.time.LocalDateTime
 
 @SpringBootTest
 @ActiveProfiles("test")
@@ -116,6 +118,92 @@ class CompetitionMatcherServiceTest {
         val createdType = typeRepository.findByName(expectedName)
         Assertions.assertThat(createdType).isNotNull
         Assertions.assertThat(createdType?.id).isEqualTo(result.id)
+    }
+
+    @Test
+    fun `Given a new singles competition when matching or creating then the type gets kind, fee and start time from click-tt`() {
+        // given
+        val competition = CompetitionDto(
+            ageGroup = "Senioren 60 ${System.currentTimeMillis()}",
+            type = "Einzel",
+            entryFee = "13.0",
+            startDate = "2027-01-02 11:30"
+        )
+
+        // when
+        val result = competitionMatcherService.matchOrCreateCompetitionType(competition)
+
+        // then
+        Assertions.assertThat(result.kind).isEqualTo(TypeKind.SINGLES)
+        Assertions.assertThat(result.startGebuehr).isEqualTo(13.0)
+        Assertions.assertThat(result.startTime).isEqualTo(LocalDateTime.of(2027, 1, 2, 11, 30))
+    }
+
+    @Test
+    fun `Given a new doubles competition when matching or creating then the type is stored as doubles`() {
+        // given
+        val competition = CompetitionDto(
+            ageGroup = "Senioren 60 ${System.currentTimeMillis()}",
+            type = "Doppel",
+            entryFee = "0.0",
+            startDate = "2027-01-02 11:30"
+        )
+
+        // when
+        val result = competitionMatcherService.matchOrCreateCompetitionType(competition)
+
+        // then
+        Assertions.assertThat(result.kind).isEqualTo(TypeKind.DOUBLES)
+    }
+
+    @Test
+    fun `Given a type imported without kind, fee and start time when the competition is imported again then the missing values are filled in`() {
+        // given - a type as v1.0.0 created it
+        val ageGroup = "Senioren 70 ${System.currentTimeMillis()}"
+        typeRepository.create("$ageGroup Einzel", 0.0)
+        val competition = CompetitionDto(ageGroup = ageGroup, type = "Einzel", entryFee = "13.0", startDate = "2027-01-03 09:30")
+
+        // when
+        val result = competitionMatcherService.matchOrCreateCompetitionType(competition)
+
+        // then
+        Assertions.assertThat(result.kind).isEqualTo(TypeKind.SINGLES)
+        Assertions.assertThat(result.startGebuehr).isEqualTo(13.0)
+        Assertions.assertThat(result.startTime).isEqualTo(LocalDateTime.of(2027, 1, 3, 9, 30))
+    }
+
+    @Test
+    fun `Given a type with its own fee when the competition is imported again then the fee is kept`() {
+        // given
+        val ageGroup = "Senioren 75 ${System.currentTimeMillis()}"
+        typeRepository.create("$ageGroup Einzel", 15.0)
+        val competition = CompetitionDto(ageGroup = ageGroup, type = "Einzel", entryFee = "13.0", startDate = "2027-01-03 09:30")
+
+        // when
+        val result = competitionMatcherService.matchOrCreateCompetitionType(competition)
+
+        // then
+        Assertions.assertThat(result.startGebuehr).isEqualTo(15.0)
+    }
+
+    @Test
+    fun `Given a competition with an unreadable start date and unknown type when creating then the type is still created`() {
+        // given
+        val competition = CompetitionDto(
+            ageGroup = "Sonderwertung ${System.currentTimeMillis()}",
+            type = "Mannschaft",
+            entryFee = "kostenlos",
+            startDate = "irgendwann"
+        )
+
+        // when
+        val result = competitionMatcherService.matchOrCreateCompetitionType(competition)
+
+        // then
+        Assertions.assertThat(result.id).isGreaterThan(0)
+        Assertions.assertThat(result.kind).isNull()
+        Assertions.assertThat(result.startTime).isNull()
+        Assertions.assertThat(result.startGebuehr).isEqualTo(0.0)
     }
 
     @Test

@@ -1,0 +1,205 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE tournament SYSTEM "https://liga.nu/dtd/TournamentPortal.dtd">
+<tournament end-date="2027-01-02" name="55. Ettlinger Albgau Tischtennis-Turnier für Nachwuchs und Senioren 40 / 50   " winning-sets="3" table-count="24" multiple-participations-same-day="true" multiple-participations-same-time="true" start-date="2027-01-02" tournament-type="offenes Turnier" tournament-id="%2Bk618UzmOafpPSPsVjdFpNkbsntTMSdi">
+	
+		<tournament-location city="Ettlingen " zip-code="76275" name="Albgauhalle in Ettlingen" street="Middelkerker Straße (Parkplatz)"/> 
+	
+	
+		<competition start-date="2027-01-02 09:30" ttr-from="0" ttr-to="1000" preliminary-round-playmode="Gruppen Jeder gegen jeden" ttr-remarks="D" sex="gemischt" age-to="2008" entry-fee="8.0" final-round-playmode="Einfaches K.-o.-System" age-group="Jugend 19" max-persons="64" age-from="2026" type="Einzel" competition-id="1115870">
+			<players>
+				
+			</players>
+		</competition>
+	
+		<competition start-date="2027-01-02 09:30" ttr-from="0" ttr-to="1000" ttr-remarks="D" sex="gemischt" age-to="2008" entry-fee="0.0" final-round-playmode="Einfaches K.-o.-System" age-group="Jugend 19" age-from="2026" type="Doppel" competition-id="1115874">
+			<players>
+				
+			</players>
+		</competition>
+	
+		<competition start-date="2027-01-02 10:30" ttr-from="1001" ttr-to="1400" ttr-remarks="B" sex="weiblich" age-to="2008" entry-fee="0.0" final-round-playmode="Einfaches K.-o.-System" age-group="Mädchen 19" age-from="2026" type="Doppel" competition-id="1115863">
+			<players>
+				
+			</players>
+		</competition>
+	
+		<competition start-date="2027-01-02 09:30" ttr-from="0" ttr-to="1200" preliminary-round-playmode="Gruppen Jeder gegen jeden" ttr-remarks="F" sex="gemischt" age-to="1906" entry-fee="13.0" final-round-playmode="Einfaches K.-o.-System" age-group="Erwachsene" max-persons="64" age-from="2018" type="Einzel" competition-id="1115877">
+			<players>
+				
+			</players>
+		</competition>
+	
+		<competition start-date="2027-01-02 15:30" ttr-from="0" ttr-to="1200" ttr-remarks="F" sex="gemischt" age-to="1906" entry-fee="0.0" final-round-playmode="Einfaches K.-o.-System" age-group="Erwachsene" age-from="2018" type="Doppel" competition-id="1115876">
+			<players>
+				
+			</players>
+		</competition>
+	
+		<competition start-date="2027-01-02 10:30" ttr-from="1001" ttr-to="1400" preliminary-round-playmode="Gruppen Jeder gegen jeden" ttr-remarks="B" sex="gemischt" age-to="2008" entry-fee="8.0" final-round-playmode="Einfaches K.-o.-System" age-group="Jugend 19" max-persons="64" age-from="2026" type="Einzel" competition-id="1115861">
+			<players>
+				
+			</players>
+		</competition>
+	
+		<competition start-date="2027-01-02 09:30" ttr-from="0" ttr-to="1000" preliminary-round-playmode="Gruppen Jeder gegen jeden" ttr-remarks="D" sex="weiblich" age-to="2008" entry-fee="8.0" final-round-playmode="Einfaches K.-o.-System" age-group="Mädchen 19" max-persons="64" age-from="2026" type="Einzel" competition-id="1115875">
+			<players>
+				
+			</players>
+		</competition>
+	
+		<competition start-date="2027-01-02 10:30" ttr-from="1001" ttr-to="1400" ttr-remarks="B" sex="gemischt" age-to="2008" entry-fee="0.0" final-round-playmode="Einfaches K.-o.-System" age-group="Jugend 19" age-from="2026" type="Doppel" competition-id="1115868">
+			<players>
+				
+			</players>
+		</competition>
+	
+		<competition start-date="2027-01-02 09:30" ttr-from="0" ttr-to="1000" ttr-remarks="D" sex="weiblich" age-to="2008" entry-fee="0.0" final-round-playmode="Einfaches K.-o.-System" age-group="Mädchen 19" age-from="2026" type="Doppel" competition-id="1115857">
+			<players>
+				
+			</players>
+		</competition>
+	
+		<competition start-date="2027-01-02 10:30" ttr-from="1001" ttr-to="1400" preliminary-round-playmode="Gruppen Jeder gegen jeden" ttr-remarks="B" sex="weiblich" age-to="2008" entry-fee="8.0" final-round-playmode="Einfaches K.-o.-System" age-group="Mädchen 19" max-persons="64" age-from="2026" type="Einzel" competition-id="1115862">
+			<players>
+				
+			</players>
+		</competition>
+	
+		<competition start-date="2027-01-02 11:30" ttr-remarks=" " sex="gemischt" age-to="1906" entry-fee="0.0" final-round-playmode="Einfaches K.-o.-System" age-group="Senioren 40" age-from="1987" type="Doppel" competition-id="1115867">
+			<players>
+				
+			</players>
+		</competition>
+	
+		<competition start-date="2027-01-02 11:30" preliminary-round-playmode="Gruppen Jeder gegen jeden" ttr-remarks=" " sex="gemischt" age-to="1906" entry-fee="13.0" final-round-playmode="Einfaches K.-o.-System" age-group="Senioren 40" max-persons="64" age-from="1987" type="Einzel" competition-id="1115866">
+			<players>
+				
+					<player waiting-list-player="false" type="single" id="PLAYER1">
+						<person licence-nr="404659" lastname="Brickenstein" club-name="ASC Grünwettersbach" restricted-data-processing="false" sex="1" ttr-match-count="0" region="Karlsruhe" club-federation-nickname="BaTTV" internal-nr="NU2642878" foreigner-eq-state="false" firstname="Michael" nationality="DE" club-nr="412" birthyear="1979" sub-region=""/>
+						 
+					</player>
+				
+					<player waiting-list-player="false" type="single" id="PLAYER2">
+						<person licence-nr="25032187" lastname="Clemense" club-name="TTC Rauental" restricted-data-processing="false" sex="1" ttr-match-count="0" region="Südwest" club-federation-nickname="TTBW" internal-nr="NU449512" foreigner-eq-state="true" firstname="Carlo" nationality="IT" club-nr="2056055" birthyear="1987" sub-region="Mittelbaden"/>
+						 
+					</player>
+				
+					<player waiting-list-player="false" type="single" id="PLAYER3">
+						<person licence-nr="25011105" lastname="Marijic" club-name="TB Gaggenau" restricted-data-processing="false" sex="1" ttr-match-count="0" region="Südwest" club-federation-nickname="TTBW" internal-nr="NU178239" foreigner-eq-state="false" firstname="Viktor" nationality="DE" club-nr="2056018" birthyear="1983" sub-region="Mittelbaden"/>
+						 
+					</player>
+				
+					<player waiting-list-player="false" type="single" id="PLAYER4">
+						<person licence-nr="412080" lastname="Oberle" club-name="TSG Ziegelhausen" restricted-data-processing="false" sex="1" ttr-match-count="0" region="Heidelberg" club-federation-nickname="BaTTV" internal-nr="NU440349" foreigner-eq-state="false" firstname="Bernd" nationality="DE" club-nr="341" birthyear="1964" sub-region=""/>
+						 
+					</player>
+				
+					<player waiting-list-player="false" type="single" id="PLAYER5">
+						<person licence-nr="25013161" lastname="Ossowski" club-name="TV Gernsbach" restricted-data-processing="false" sex="1" ttr-match-count="0" region="Südwest" club-federation-nickname="TTBW" internal-nr="NU1915991" foreigner-eq-state="false" firstname="Eugeniusz" nationality="DE" club-nr="2056023" birthyear="1970" sub-region="Mittelbaden"/>
+						 
+					</player>
+				
+					<player waiting-list-player="false" type="single" id="PLAYER6">
+						<person licence-nr="402938" lastname="Ramakrishnan" club-name="TG Aue 1895" restricted-data-processing="false" sex="1" ttr-match-count="0" region="Karlsruhe" club-federation-nickname="BaTTV" internal-nr="NU2800690" foreigner-eq-state="false" firstname="Ramasubramanian" nationality="DE" club-nr="424" birthyear="1982" sub-region=""/>
+						 
+					</player>
+				
+					<player waiting-list-player="false" type="single" id="PLAYER7">
+						<person licence-nr="60415" lastname="Schmidt" club-name="TTG 1947 Walldorf" restricted-data-processing="false" sex="0" ttr-match-count="0" region="Heidelberg" club-federation-nickname="BaTTV" internal-nr="NU445116" foreigner-eq-state="false" firstname="Nicole" nationality="DE" club-nr="335" birthyear="1975" sub-region=""/>
+						 
+					</player>
+				
+					<player waiting-list-player="false" type="single" id="PLAYER8">
+						<person licence-nr="955730" lastname="Trott" club-name="Sportclub Niestetal" restricted-data-processing="false" sex="1" ttr-match-count="0" region="Nord" club-federation-nickname="HeTTV" internal-nr="NU2639540" foreigner-eq-state="false" firstname="Benjamin" nationality="DE" club-nr="12048" birthyear="1982" sub-region="Kassel"/>
+						 
+					</player>
+				
+					<player waiting-list-player="false" type="single" id="PLAYER9">
+						<person licence-nr="138080" lastname="Özdemir" club-name="TV 03 Wörth" restricted-data-processing="false" sex="1" ttr-match-count="0" region="Vorderpfalz-Süd" club-federation-nickname="PTTV" internal-nr="NU1284991" foreigner-eq-state="false" firstname="Gökhan" nationality="DE" club-nr="231" birthyear="1980" sub-region=""/>
+						 
+					</player>
+				
+			</players>
+		</competition>
+	
+		<competition start-date="2027-01-02 13:30" ttr-from="0" ttr-to="1200" preliminary-round-playmode="Gruppen Jeder gegen jeden" ttr-remarks="C" sex="gemischt" age-to="2008" entry-fee="8.0" final-round-playmode="Einfaches K.-o.-System" age-group="Jugend 19" max-persons="64" age-from="2026" type="Einzel" competition-id="1115871">
+			<players>
+				
+			</players>
+		</competition>
+	
+		<competition start-date="2027-01-02 13:30" ttr-from="0" ttr-to="1200" ttr-remarks="C" sex="gemischt" age-to="2008" entry-fee="0.0" final-round-playmode="Einfaches K.-o.-System" age-group="Jugend 19" age-from="2026" type="Doppel" competition-id="1115865">
+			<players>
+				
+			</players>
+		</competition>
+	
+		<competition start-date="2027-01-02 13:30" ttr-from="0" ttr-to="1200" preliminary-round-playmode="Gruppen Jeder gegen jeden" ttr-remarks="C" sex="weiblich" age-to="2008" entry-fee="8.0" final-round-playmode="Einfaches K.-o.-System" age-group="Mädchen 19" max-persons="64" age-from="2026" type="Einzel" competition-id="1115856">
+			<players>
+				
+			</players>
+		</competition>
+	
+		<competition start-date="2027-01-02 13:30" ttr-from="0" ttr-to="1200" ttr-remarks="C" sex="weiblich" age-to="2008" entry-fee="0.0" final-round-playmode="Einfaches K.-o.-System" age-group="Mädchen 19" age-from="2026" type="Doppel" competition-id="1115858">
+			<players>
+				
+			</players>
+		</competition>
+	
+		<competition start-date="2027-01-02 15:00" ttr-from="1201" ttr-to="3000" preliminary-round-playmode="Gruppen Jeder gegen jeden" ttr-remarks="A" sex="gemischt" age-to="2008" entry-fee="8.0" final-round-playmode="Einfaches K.-o.-System" age-group="Jugend 19" max-persons="64" age-from="2026" type="Einzel" competition-id="1115859">
+			<players>
+				
+			</players>
+		</competition>
+	
+		<competition start-date="2027-01-02 15:00" ttr-from="1201" ttr-to="3000" ttr-remarks="A" sex="gemischt" age-to="2008" entry-fee="0.0" final-round-playmode="Einfaches K.-o.-System" age-group="Jugend 19" age-from="2026" type="Doppel" competition-id="1115869">
+			<players>
+				
+			</players>
+		</competition>
+	
+		<competition start-date="2027-01-02 15:00" ttr-from="1201" ttr-to="3000" preliminary-round-playmode="Gruppen Jeder gegen jeden" ttr-remarks="A" sex="weiblich" age-to="2008" entry-fee="8.0" final-round-playmode="Einfaches K.-o.-System" age-group="Mädchen 19" max-persons="64" age-from="2026" type="Einzel" competition-id="1115860">
+			<players>
+				
+			</players>
+		</competition>
+	
+		<competition start-date="2027-01-02 15:00" ttr-from="1201" ttr-to="3000" ttr-remarks="A" sex="weiblich" age-to="2008" entry-fee="0.0" final-round-playmode="Einfaches K.-o.-System" age-group="Mädchen 19" age-from="2026" type="Doppel" competition-id="1115872">
+			<players>
+				
+			</players>
+		</competition>
+	
+		<competition start-date="2027-01-02 15:30" preliminary-round-playmode="Gruppen Jeder gegen jeden" ttr-remarks=" " sex="gemischt" age-to="1906" entry-fee="13.0" final-round-playmode="Einfaches K.-o.-System" age-group="Senioren 50" max-persons="64" age-from="1977" type="Einzel" competition-id="1115873">
+			<players>
+				
+					<player waiting-list-player="false" type="single" id="PLAYER10">
+						<person licence-nr="109890" lastname="Lang" club-name="TTV Ettlingen " restricted-data-processing="false" sex="1" ttr-match-count="0" region="Karlsruhe" club-federation-nickname="BaTTV" internal-nr="NU504185" foreigner-eq-state="false" firstname="Erik" nationality="DE" club-nr="407" birthyear="1971" sub-region=""/>
+						 
+					</player>
+				
+					<player waiting-list-player="false" type="single" id="PLAYER11">
+						<person licence-nr="412080" lastname="Oberle" club-name="TSG Ziegelhausen" restricted-data-processing="false" sex="1" ttr-match-count="0" region="Heidelberg" club-federation-nickname="BaTTV" internal-nr="NU440349" foreigner-eq-state="false" firstname="Bernd" nationality="DE" club-nr="341" birthyear="1964" sub-region=""/>
+						 
+					</player>
+				
+					<player waiting-list-player="false" type="single" id="PLAYER12">
+						<person licence-nr="25013161" lastname="Ossowski" club-name="TV Gernsbach" restricted-data-processing="false" sex="1" ttr-match-count="0" region="Südwest" club-federation-nickname="TTBW" internal-nr="NU1915991" foreigner-eq-state="false" firstname="Eugeniusz" nationality="DE" club-nr="2056023" birthyear="1970" sub-region="Mittelbaden"/>
+						 
+					</player>
+				
+					<player waiting-list-player="false" type="single" id="PLAYER13">
+						<person licence-nr="60415" lastname="Schmidt" club-name="TTG 1947 Walldorf" restricted-data-processing="false" sex="0" ttr-match-count="0" region="Heidelberg" club-federation-nickname="BaTTV" internal-nr="NU445116" foreigner-eq-state="false" firstname="Nicole" nationality="DE" club-nr="335" birthyear="1975" sub-region=""/>
+						 
+					</player>
+				
+			</players>
+		</competition>
+	
+		<competition start-date="2027-01-02 15:30" ttr-remarks=" " sex="gemischt" age-to="1906" entry-fee="0.0" final-round-playmode="Einfaches K.-o.-System" age-group="Senioren 50" age-from="1977" type="Doppel" competition-id="1115864">
+			<players>
+				
+			</players>
+		</competition>
+	
+</tournament>

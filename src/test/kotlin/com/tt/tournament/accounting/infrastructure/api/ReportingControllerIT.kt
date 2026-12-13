@@ -29,19 +29,27 @@ class ReportingControllerIT(
     private val authenticatedClient = restTemplate.withBasicAuth("admin", "password")
 
     @Test
-    fun `should generate sunday report successfully`() {
+    fun `Given sunday disciplines in MariaDB when the sunday report is requested then a PDF is returned`() {
+        // given - all disciplines in the test data start on Sunday, 2019-01-06
+
+        // when
         val entity = authenticatedClient.getForEntity<String>("/sunday-report")
 
+        // then
         assertThat(entity.statusCode).isEqualTo(HttpStatus.OK)
-        assertThat(entity.body).isNull()
+        assertThat(entity.body).startsWith("%PDF-")
     }
 
     @Test
-    fun `should generate saturday report successfully`() {
+    fun `Given no saturday disciplines in MariaDB when the saturday report is requested then a PDF is still returned`() {
+        // given - the test data has no discipline starting on a Saturday
+
+        // when
         val entity = authenticatedClient.getForEntity<String>("/saturday-report")
 
+        // then - a "Keine Anmeldungen" page instead of an empty, unreadable download
         assertThat(entity.statusCode).isEqualTo(HttpStatus.OK)
-        assertThat(entity.body).isNotNull()
+        assertThat(entity.body).startsWith("%PDF-")
     }
 
     @Test

@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE tournament SYSTEM "https://liga.nu/dtd/TournamentPortal.dtd">
+<tournament end-date="2027-01-03" name="55. Ettlinger Albgau Tischtennis-Turnier für Damen und Erwachsene" winning-sets="3" table-count="24" multiple-participations-same-day="true" multiple-participations-same-time="true" start-date="2027-01-03" tournament-type="offenes Turnier" tournament-id="FBd4a%2F%2BoVkYo%2Fe4dMroHGlYvmrV%2BMpeU">
+	
+		<tournament-location city="Ettlingen " zip-code="76275" name="Albgauhalle in Ettlingen" street="Middelkerker Straße (Parkplatz)"/> 
+	
+	
+		<competition start-date="2027-01-03 08:30" ttr-from="0" ttr-to="1500" preliminary-round-playmode="Gruppen Jeder gegen jeden" ttr-remarks="D" sex="gemischt" age-to="1906" entry-fee="13.0" final-round-playmode="Einfaches K.-o.-System" age-group="Erwachsene" max-persons="72" age-from="2018" type="Einzel" competition-id="1115904">
+			<players>
+				
+			</players>
+		</competition>
+	
+		<competition start-date="2027-01-03 08:30" ttr-from="0" ttr-to="1500" ttr-remarks="D" sex="gemischt" age-to="1906" entry-fee="0.0" final-round-playmode="Einfaches K.-o.-System" age-group="Erwachsene" age-from="2018" type="Doppel" competition-id="1115905">
+			<players>
+				
+			</players>
+		</competition>
+	
+		<competition start-date="2027-01-03 09:30" ttr-from="1501" ttr-to="1900" preliminary-round-playmode="Gruppen Jeder gegen jeden" ttr-remarks="B" sex="gemischt" age-to="1906" entry-fee="13.0" final-round-playmode="Einfaches K.-o.-System" age-group="Erwachsene" max-persons="66" age-from="2018" type="Einzel" competition-id="1115899">
+			<players>
+				
+			</players>
+		</competition>
+	
+		<competition start-date="2027-01-03 09:30" ttr-from="1501" ttr-to="1900" ttr-remarks="B" sex="gemischt" age-to="1906" entry-fee="0.0" final-round-playmode="Einfaches K.-o.-System" age-group="Erwachsene" age-from="2018" type="Doppel" competition-id="1115898">
+			<players>
+				
+			</players>
+		</competition>
+	
+		<competition start-date="2027-01-03 12:30" preliminary-round-playmode="Gruppen Jeder gegen jeden" ttr-remarks=" " sex="weiblich" age-to="1906" entry-fee="13.0" final-round-playmode="Einfaches K.-o.-System" age-group="Damen" max-persons="20" age-from="2018" type="Einzel" competition-id="1115901">
+			<players>
+				
+					<player waiting-list-player="false" type="single" id="PLAYER1">
+						<person licence-nr="60415" lastname="Schmidt" club-name="TTG 1947 Walldorf" restricted-data-processing="false" sex="0" ttr-match-count="0" region="Heidelberg" club-federation-nickname="BaTTV" internal-nr="NU445116" foreigner-eq-state="false" firstname="Nicole" nationality="DE" club-nr="335" birthyear="1975" sub-region=""/>
+						 
+					</player>
+				
+			</players>
+		</competition>
+	
+		<competition start-date="2027-01-03 12:30" ttr-remarks=" " sex="weiblich" age-to="1906" entry-fee="0.0" final-round-playmode="Einfaches K.-o.-System" age-group="Damen" age-from="2018" type="Doppel" competition-id="1115903">
+			<players>
+				
+			</players>
+		</competition>
+	
+		<competition start-date="2027-01-03 14:00" ttr-from="0" ttr-to="1700" preliminary-round-playmode="Gruppen Jeder gegen jeden" ttr-remarks="C" sex="gemischt" age-to="1906" entry-fee="13.0" final-round-playmode="Einfaches K.-o.-System" age-group="Erwachsene" max-persons="84" age-from="2018" type="Einzel" competition-id="1115902">
+			<players>
+				
+			</players>
+		</competition>
+	
+		<competition start-date="2027-01-03 14:00" ttr-from="0" ttr-to="1700" ttr-remarks="C" sex="gemischt" age-to="1906" entry-fee="0.0" final-round-playmode="Einfaches K.-o.-System" age-group="Erwachsene" age-from="2018" type="Doppel" competition-id="1115900">
+			<players>
+				
+			</players>
+		</competition>
+	
+		<competition start-date="2027-01-03 16:30" ttr-from="1701" ttr-to="3000" preliminary-round-playmode="Gruppen Jeder gegen jeden" ttr-remarks="A" sex="gemischt" age-to="1906" entry-fee="13.0" final-round-playmode="Einfaches K.-o.-System" age-group="Erwachsene" max-persons="42" age-from="2018" type="Einzel" competition-id="1115896">
+			<players>
+				
+			</players>
+		</competition>
+	
+		<competition start-date="2027-01-03 16:30" ttr-from="1701" ttr-to="3000" ttr-remarks="A" sex="gemischt" age-to="1906" entry-fee="0.0" final-round-playmode="Einfaches K.-o.-System" age-group="Erwachsene" age-from="2018" type="Doppel" competition-id="1115897">
+			<players>
+				
+			</players>
+		</competition>
+	
+</tournament>

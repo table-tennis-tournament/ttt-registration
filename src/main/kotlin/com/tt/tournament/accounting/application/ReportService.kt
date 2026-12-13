@@ -83,10 +83,8 @@ class ReportService(val playerRepository: PlayerRepository) {
         context.setVariable("name", player.name())
         context.setVariable("club", player.club)
         context.setVariable("disciplines", player.disciplines)
-        val sum = player.disciplines.sumOf { it.price }
-        val allPaid = player.disciplines.all { it.paid == 1 }
-        context.setVariable("sum", null)
-        context.setVariable("allPaid", allPaid)
+        context.setVariable("sum", player.totalAmount())
+        context.setVariable("allPaid", player.isFullyPaid())
         return templateEngine.process("receipt", context)
     }
 
@@ -100,6 +98,15 @@ class ReportService(val playerRepository: PlayerRepository) {
         context.setVariable("players", players.sortedBy { it.lastName })
         context.setVariable("disciplineName", disciplineName)
         return templateEngine.process("list", context)
+    }
+
+    private fun parseNoEntriesTemplate(): String {
+        val templateResolver = ClassLoaderTemplateResolver()
+        templateResolver.suffix = ".html"
+        templateResolver.templateMode = TemplateMode.HTML
+        val templateEngine = TemplateEngine()
+        templateEngine.setTemplateResolver(templateResolver)
+        return templateEngine.process("no-entries", Context())
     }
 
     private fun parseBlankReceiptTemplate(): String {
@@ -124,8 +131,8 @@ class ReportService(val playerRepository: PlayerRepository) {
 
     private fun generatePdfBytesFromHtml(html: List<String>): ByteArray {
         if (html.isEmpty()) {
-            println("No data to generate PDF")
-            return ByteArray(0)
+            // An empty response is not a PDF: print a page that says why there is nothing
+            return generatePdfBytesFromHtml(listOf(parseNoEntriesTemplate()))
         }
 
         val outputStream = ByteArrayOutputStream()

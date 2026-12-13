@@ -146,7 +146,7 @@ This project uses **raw JDBC with JdbcClient**, not JPA/Hibernate:
 ### Discipline (data class)
 - Represents tournament event type
 - Contains pricing and payment status (`paid: 0 or 1`)
-- Filtered by Type_ID: `< 20` = Saturday, `> 20` = Sunday
+- Filtered by the weekday of `Type_StartTime` (Saturday / Sunday); only singles (`Type_Kind = 1`) are printed
 
 ### Many-to-Many Relationship
 ```
@@ -264,8 +264,12 @@ AND c.Club_ID = P.Play_Club_ID
 ```
 
 ### Saturday vs Sunday Logic
-- Saturday disciplines: `Type_ID < 20`
-- Sunday disciplines: `Type_ID > 20`
+- A discipline belongs to the day its `Type_StartTime` falls on (Saturday / Sunday)
+- Receipts and player lists only include singles: `Type_Kind = 1` (doubles are `2`)
+- The click-tt import sets `Type_Kind`, `Type_StartGebuehr` and `Type_StartTime` from the export
+  (`type`, `entry-fee`, `start-date`); on re-import it only fills values that are still missing
+- `Type_ID` says nothing about the day: imported types are numbered in import order
+- A report with no players returns a one-page "Keine Anmeldungen" PDF, never an empty body
 
 This is a business rule encoded in repository queries, not database constraints.
 - Always write tests before you start implementing. Do a TDD approach
